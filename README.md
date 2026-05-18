@@ -2,7 +2,7 @@
 
 **The Weak-Link Mapper** is a specialized biomechanical analysis tool for strength athletes (Powerlifting, Strongman, Bodybuilding). It identifies structural bottlenecks in your kinematic chain by comparing your current performance against a **Theoretical Physics-Ideal** based on your unique skeletal levers.
 
-![Header Preview](https://raw.githubusercontent.com/username/repo/main/assets/preview.png) *(Note: Add your generated image here)*
+
 
 ## 🔬 Scientific Logic: The "Leverage Penalty"
 
