@@ -35,19 +35,21 @@ LANGUAGES = {
         "ankle_lbl": "Ankle Circumference",
         "bf_curr_lbl": "Current Body Fat (%)",
         "bf_tgt_lbl": "Target Body Fat (%)",
-        "potential_section_title": "🧬 Maximum Muscular Potential (Casey Butt)",
+        "potential_section_title": "🧬 Muscular Potential Proximity (Casey Butt)",
         "current_lbm_lbl": "Current Lean Body Mass (LBM)",
         "max_lbm_lbl": "Max Potential LBM at Target BF",
         "max_wt_lbl": "Max Bodyweight at Target BF",
         "potential_diff_lbl": "Muscle Remaining to Gain",
-        "level_lbl": "Estimated Genetic Level",
+        "level_lbl": "Muscular Potential Proximity",
+        "potential_analysis_title": "🧬 Muscular Potential Analysis",
+        "proximity_delta_lbl": "of theoretical limit",
         "timeline_lbl": "🏆 Muscular Evolution Timeline",
-        "timeline_desc": "Estimated time to reach key genetic thresholds at an optimal, drug-free monthly rate of gain:",
+        "timeline_desc": "Estimated time to reach key muscle potential thresholds at an optimal, drug-free monthly rate of gain:",
         "rate_growth_lbl": "Optimal Monthly Growth Rate",
         "months_unit": "months",
-        "reached_lbl": "Reached / Elite!",
+        "reached_lbl": "Reached / High Proximity",
         "impossible_lbl": "Already Reached!",
-        "level_names": ["Beginner (Neophyte)", "Intermediate", "Advanced", "Elite / Limit"],
+        "level_names": ["High Growth Margin", "Moderate Proximity", "High Proximity", "Very Close to Theoretical Estimate"],
         "no_lifts_warn": "Please enter your 1RM numbers to start the biomechanical diagnostic analysis.",
         "biomech_title": "📊 Resistance Profile vs Strength Curve Analysis",
         "biomech_caption": "Map the biomechanical efficacy of your exercises: maximum stretch (Stretch-Mediated Hypertrophy), maximum shortening (Peak Contraction), and load vectors.",
@@ -98,19 +100,21 @@ LANGUAGES = {
         "ankle_lbl": "Circonferenza Caviglia",
         "bf_curr_lbl": "Body Fat Attuale (%)",
         "bf_tgt_lbl": "Body Fat Target (%)",
-        "potential_section_title": "🧬 Potenziale Muscolare Massimo (Casey Butt)",
+        "potential_section_title": "🧬 Prossimità al Potenziale Muscolare (Casey Butt)",
         "current_lbm_lbl": "Massa Magra Attuale (LBM)",
         "max_lbm_lbl": "LBM Massima Potenziale al Target",
         "max_wt_lbl": "Peso Corporeo Massimo al Target",
         "potential_diff_lbl": "Muscolo Rimanente da Guadagnare",
-        "level_lbl": "Livello Genetico Stimato",
+        "level_lbl": "Prossimità al Potenziale Muscolare",
+        "potential_analysis_title": "🧬 Analisi del Potenziale Muscolare",
+        "proximity_delta_lbl": "della stima teorica LBM",
         "timeline_lbl": "🏆 Tabella di Marcia Evoluzione Muscolare",
-        "timeline_desc": "Tempo stimato per raggiungere le soglie genetiche chiave con un tasso di crescita mensile naturale ottimale:",
+        "timeline_desc": "Tempo stimato per raggiungere le soglie chiave del potenziale muscolare con un tasso di crescita mensile naturale ottimale:",
         "rate_growth_lbl": "Tasso di Crescita Mensile Ottimale",
         "months_unit": "mesi",
-        "reached_lbl": "Raggiunto / Elite!",
+        "reached_lbl": "Raggiunto / Alta Prossimità",
         "impossible_lbl": "Già Raggiunto!",
-        "level_names": ["Neofita (Principiante)", "Intermedio", "Avanzato", "Elite / Limite"],
+        "level_names": ["Margine di crescita elevato", "Moderata prossimità", "Alta prossimità", "Alta prossimità al potenziale calcolato"],
         "no_lifts_warn": "Inserisci i tuoi massimali di 1RM per avviare l'analisi diagnostica biomeccanica.",
         "biomech_title": "📊 Analisi Profilo di Resistenza vs Curva di Forza",
         "biomech_caption": "Mappa matematicamente se i tuoi esercizi coprono tutte le lunghezze muscolari (Stretch-Mediated Hypertrophy / Peak Contraction) e i vettori di movimento.",
@@ -313,6 +317,37 @@ class BiomechanicsLab:
 
 st.set_page_config(page_title="Weak-Link Mapper", layout="wide")
 st.markdown("<style>.main { background-color: #0e1117; } .stMetric { background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px; border-left: 5px solid #00f2ff; } .report-card { background: rgba(0, 242, 255, 0.05); border: 1px solid #00f2ff; padding: 20px; border-radius: 15px; margin-bottom: 20px; } h1, h2, h3 { color: #00f2ff !important; }</style>", unsafe_allow_html=True)
+
+# --- DISCLAIMER MODAL ---
+if "disclaimer_accepted" not in st.session_state:
+    st.session_state.disclaimer_accepted = False
+
+# Skip disclaimer if query parameter is present
+if st.query_params.get("skip_disclaimer") == "true":
+    st.session_state.disclaimer_accepted = True
+
+@st.dialog("Avviso importante", dismissible=False)
+def show_disclaimer_modal():
+    st.markdown("""
+    Questo è uno strumento di supporto all'analisi e alla programmazione. I risultati mostrati sono stime orientative basate sui dati inseriti dall'utente e su modelli semplificati biomeccanici e prestativi.
+    
+    Le sezioni relative a colli di bottiglia, copertura degli esercizi, potenziale muscolare e timeline di crescita non costituiscono una diagnosi certa, una validazione scientifica individuale né un parere medico o professionale.
+    
+    Usa l'app come supporto pratico per ragionare sulla tua programmazione, non come fonte definitiva. Se i dati inseriti sono incompleti o inaccurati, anche l'output può esserlo.
+    """)
+    
+    st.write("")
+    dont_show = st.checkbox("Non mostrare di nuovo questo avviso in questo browser")
+    
+    st.write("")
+    if st.button("Ho capito", use_container_width=True, type="primary"):
+        st.session_state.disclaimer_accepted = True
+        if dont_show:
+            st.query_params["skip_disclaimer"] = "true"
+        st.rerun()
+
+if not st.session_state.disclaimer_accepted:
+    show_disclaimer_modal()
 
 with st.sidebar:
     st.header("⚙️ Config")
@@ -596,7 +631,7 @@ with col_m1:
     st.metric(
         label=get_translation(lang_key, "current_lbm_lbl"),
         value=f"{lbm_current:.1f} {unit}",
-        delta=f"{(proximity*100):.1f}% of genetic limit"
+        delta=f"{(proximity*100):.1f}% {get_translation(lang_key, 'proximity_delta_lbl')}"
     )
 with col_m2:
     st.metric(
@@ -615,7 +650,7 @@ st.write("---")
 
 col_l, col_r = st.columns(2)
 with col_l:
-    st.subheader("🧬 Genetic Analysis")
+    st.subheader(get_translation(lang_key, "potential_analysis_title"))
     colors = ["#2ecc71", "#3498db", "#e67e22", "#f1c40f"]
     badge_color = colors[level_idx]
     
